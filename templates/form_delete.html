@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Form 3 – Remove Bus{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>Form 3: Remove Bus (Cascade Delete)</h1>
+  <p>Task 3 · Operations Manager · SQL: <code>DELETE FROM CityBus</code> with cascade</p>
+</div>
+
+<div class="card">
+  <h2>Select a Bus to Remove</h2>
+  <p style="font-size:13px;color:#c0392b;margin-bottom:16px;">
+    Deleting a bus will <strong>cascade-delete all linked maintenance records</strong>
+    (ON DELETE CASCADE is enabled on the foreign key).
+  </p>
+  <form method="POST" onsubmit="return confirm('Really delete this bus and all its maintenance records?');">
+    <div class="form-grid" style="grid-template-columns:2fr 1fr;">
+      <div class="form-group">
+        <label for="vin">Select Bus VIN *</label>
+        <select id="vin" name="vin" required>
+          <option value="">— select bus to delete —</option>
+          {% for b in buses %}
+          <option value="{{ b['VIN'] }}">
+            {{ b['VIN'] }} — {{ b['powerType'] }}
+            ({{ b['rec_count'] }} maintenance records)
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group" style="justify-content:flex-end;">
+        <label>&nbsp;</label>
+        <button type="submit" class="btn btn-danger">Delete Bus (CASCADE)</button>
+      </div>
+    </div>
+  </form>
+</div>
+
+<div class="card">
+  <h2>Current CityBus Table State</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>VIN</th><th>Power Type</th><th>Year</th>
+        <th>Dimensions (m)</th><th>Status</th><th>Linked Maintenance Records</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for b in buses %}
+      <tr>
+        <td><code>{{ b['VIN'] }}</code></td>
+        <td>
+          {% if b['powerType'] == 'Electric' %}
+            <span class="badge badge-green">Electric</span>
+          {% elif b['powerType'] == 'Diesel' %}
+            <span class="badge badge-orange">Diesel</span>
+          {% else %}
+            <span class="badge badge-blue">Hybrid</span>
+          {% endif %}
+        </td>
+        <td>{{ b['manufacturedYear'] }}</td>
+        <td>{{ b['length'] }}×{{ b['width'] }}×{{ b['height'] }}</td>
+        <td>{{ b['fleetStatus'] }}</td>
+        <td>
+          {% if b['rec_count'] > 0 %}
+            <span class="badge badge-red">{{ b['rec_count'] }} will be deleted</span>
+          {% else %}
+            <span class="badge badge-green">0</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <div style="margin-top:16px;background:#fdecea;border-radius:6px;padding:12px 16px;">
+    <strong>SQL Query (DELETE with CASCADE):</strong>
+    <pre style="font-size:12px;margin-top:6px;color:#334;">-- PRAGMA foreign_keys = ON  (already set)
+DELETE FROM CityBus WHERE VIN = ?
+
+-- Automatically cascades to:
+-- DELETE FROM BusMaintenanceRecord WHERE VIN = ?</pre>
+  </div>
+</div>
+{% endblock %}

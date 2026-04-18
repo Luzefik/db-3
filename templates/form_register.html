@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}Form 1 – Vehicle Registration{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>Form 1: Vehicle Registration</h1>
+  <p>Task 1 · Operations Manager · SQL: <code>INSERT INTO CityBus</code></p>
+</div>
+
+<div class="card">
+  <h2>Input Document: Vehicle Technical Specification</h2>
+  <form method="POST">
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="vin">VIN (17 characters) *</label>
+        <input type="text" id="vin" name="vin"
+               maxlength="17" minlength="17" required
+               placeholder="e.g. VIN00000000000004"
+               pattern="[A-Za-z0-9]{17}">
+      </div>
+      <div class="form-group">
+        <label for="powerType">Power Type *</label>
+        <select id="powerType" name="powerType" required>
+          <option value="">— select —</option>
+          <option value="Electric">Electric</option>
+          <option value="Diesel">Diesel</option>
+          <option value="Hybrid">Hybrid</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="manufacturedYear">Manufactured Year *</label>
+        <input type="number" id="manufacturedYear" name="manufacturedYear"
+               min="1990" max="2026" required placeholder="e.g. 2022">
+      </div>
+      <div class="form-group">
+        <label for="configCode">Capacity Config Code *</label>
+        <select id="configCode" name="configCode" required>
+          <option value="">— select —</option>
+          {% for c in configs %}
+          <option value="{{ c['configCode'] }}">{{ c['configCode'] }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="length">Length (m) *</label>
+        <input type="number" step="0.1" id="length" name="length"
+               required placeholder="12.0">
+      </div>
+      <div class="form-group">
+        <label for="width">Width (m) *</label>
+        <input type="number" step="0.1" id="width" name="width"
+               required placeholder="2.5">
+      </div>
+      <div class="form-group">
+        <label for="height">Height (m) *</label>
+        <input type="number" step="0.1" id="height" name="height"
+               required placeholder="3.2">
+      </div>
+      <div class="form-group">
+        <label for="fleetStatus">Fleet Status</label>
+        <select id="fleetStatus" name="fleetStatus">
+          <option value="Active">Active</option>
+          <option value="Inactive">Inactive</option>
+          <option value="Under Maintenance">Under Maintenance</option>
+        </select>
+      </div>
+    </div>
+    <br>
+    <button type="submit" class="btn btn-success">Register Bus (INSERT)</button>
+  </form>
+</div>
+
+<div class="card">
+  <h2>Current CityBus Table State</h2>
+  <p style="font-size:12px;color:#7a8aaa;margin-bottom:12px;">
+    Refresh this page after submitting the form to see before/after state.
+  </p>
+  <table>
+    <thead>
+      <tr>
+        <th>VIN</th><th>Power Type</th><th>Year</th>
+        <th>L × W × H (m)</th><th>Config</th><th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for b in buses %}
+      <tr>
+        <td><code>{{ b['VIN'] }}</code></td>
+        <td>
+          {% if b['powerType'] == 'Electric' %}
+            <span class="badge badge-green">Electric</span>
+          {% elif b['powerType'] == 'Diesel' %}
+            <span class="badge badge-orange">Diesel</span>
+          {% else %}
+            <span class="badge badge-blue">Hybrid</span>
+          {% endif %}
+        </td>
+        <td>{{ b['manufacturedYear'] }}</td>
+        <td>{{ b['length'] }} × {{ b['width'] }} × {{ b['height'] }}</td>
+        <td>{{ b['configCode'] }}</td>
+        <td>{{ b['fleetStatus'] }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <div style="margin-top:16px;background:#f8f9fd;border-radius:6px;padding:12px 16px;">
+    <strong>SQL Query (INSERT):</strong>
+    <pre style="font-size:12px;margin-top:6px;color:#334;">INSERT INTO CityBus
+  (VIN, powerType, manufacturedYear, length, width, height, configCode, fleetStatus)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?)</pre>
+  </div>
+</div>
+{% endblock %}

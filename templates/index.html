@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}Dashboard – City Bus DBS{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>Fleet Management Dashboard</h1>
+  <p>City Bus Technical Spec · Database System · HW3</p>
+</div>
+
+<div class="stats">
+  <div class="stat-box">
+    <div class="num">{{ buses }}</div>
+    <div class="lbl">Buses Registered</div>
+  </div>
+  <div class="stat-box">
+    <div class="num">{{ records }}</div>
+    <div class="lbl">Maintenance Records</div>
+  </div>
+  <div class="stat-box">
+    <div class="num">{{ wheels }}</div>
+    <div class="lbl">Wheels Tracked</div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Available Operations</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Type</th><th>Form / Report</th><th>Stakeholder</th>
+        <th>SQL Operation</th><th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><span class="badge badge-green">Form</span></td>
+        <td>Vehicle Registration</td>
+        <td>Operations Manager</td>
+        <td><code>INSERT</code></td>
+        <td><a href="/form/register" class="btn btn-primary btn-sm">Open</a></td>
+      </tr>
+      <tr>
+        <td><span class="badge badge-blue">Form</span></td>
+        <td>Maintenance Log</td>
+        <td>Maintenance Manager</td>
+        <td><code>INSERT / UPDATE</code></td>
+        <td><a href="/form/maintenance" class="btn btn-primary btn-sm">Open</a></td>
+      </tr>
+      <tr>
+        <td><span class="badge badge-red">Form</span></td>
+        <td>Remove Bus</td>
+        <td>Operations Manager</td>
+        <td><code>DELETE</code> (cascade)</td>
+        <td><a href="/form/delete" class="btn btn-primary btn-sm">Open</a></td>
+      </tr>
+      <tr>
+        <td><span class="badge badge-orange">Report</span></td>
+        <td>Maintenance Cost Report</td>
+        <td>Maintenance Manager</td>
+        <td><code>SUM / COUNT / JOIN</code></td>
+        <td><a href="/report/maintenance-cost" class="btn btn-warning btn-sm">View</a></td>
+      </tr>
+      <tr>
+        <td><span class="badge badge-orange">Report</span></td>
+        <td>Electric Fleet Capacity</td>
+        <td>Operations Manager</td>
+        <td><code>JOIN / WHERE / Computed</code></td>
+        <td><a href="/report/electric-capacity" class="btn btn-warning btn-sm">View</a></td>
+      </tr>
+      <tr>
+        <td><span class="badge badge-orange">Report</span></td>
+        <td>Wheel Seasonality Report</td>
+        <td>Maintenance Manager</td>
+        <td><code>JOIN / ORDER BY</code></td>
+        <td><a href="/report/wheel-seasonality" class="btn btn-warning btn-sm">View</a></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="card">
+  <h2>Schema Overview</h2>
+  <table>
+    <thead><tr><th>Table</th><th>Primary Key</th><th>Key Attributes</th></tr></thead>
+    <tbody>
+      <tr><td><strong>CapacityConfig</strong></td><td>configCode</td>
+          <td>totalSeated, totalStanding, wheelchairCapacity</td></tr>
+      <tr><td><strong>CityBus</strong></td><td>VIN</td>
+          <td>powerType, manufacturedYear, dimensions, configCode (FK), fleetStatus</td></tr>
+      <tr><td><strong>BusMaintenanceRecord</strong></td><td>(VIN, maintenanceRecordNumber)</td>
+          <td>maintenanceDate, description, cost, invoiceNumber</td></tr>
+      <tr><td><strong>Wheel</strong></td><td>wheelSerialNumber</td>
+          <td>model, seasonType, bus_VIN (FK), treadWearPercentage</td></tr>
+    </tbody>
+  </table>
+</div>
+{% endblock %}
